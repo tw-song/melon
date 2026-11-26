@@ -188,58 +188,6 @@ export function amortize(principal, annualRatePercent, termMonths, extra) {
   }
 }
 
-export function payOffCard(balance, annualRatePercent, payment) {
-  if (!(balance > 0) || !(payment > 0)) {
-    return { ok: false, error: 'Enter a balance and a payment greater than zero.' }
-  }
-
-  const r = annualRatePercent / 100 / 12
-  const maxMonths = 600
-  let bal = balance
-  let totalInterest = 0
-  let totalPaid = 0
-  const balances = [balance]
-  const yearly = []
-  let yPay = 0
-  let yPrin = 0
-  let yInt = 0
-  let year = 1
-  let payoffMonths = 0
-
-  for (let m = 1; m <= maxMonths && bal > 0.004; m++) {
-    const interest = bal * r
-    let principalPaid = payment - interest
-    if (principalPaid <= 0.004) {
-      return { ok: false, error: 'This payment does not cover monthly interest, so the balance keeps growing.' }
-    }
-    if (principalPaid > bal) principalPaid = bal
-    const paid = principalPaid + interest
-    bal -= principalPaid
-    if (bal < 0.005) bal = 0
-    if (overflowed(totalInterest + interest)) return { ok: false, error: TOO_LARGE }
-    totalInterest += interest
-    totalPaid += paid
-    yPay += paid
-    yPrin += principalPaid
-    yInt += interest
-    payoffMonths = m
-    if (m % 12 === 0 || bal === 0) {
-      yearly.push({ year, payment: yPay, principal: yPrin, interest: yInt, balance: bal })
-      balances.push(bal)
-      yPay = 0
-      yPrin = 0
-      yInt = 0
-      if (bal > 0) year += 1
-    }
-  }
-
-  if (bal > 0.005) {
-    return { ok: false, error: 'This balance takes more than 50 years to pay off. Raise the payment.' }
-  }
-
-  return { ok: true, value: { payoffMonths, totalInterest, totalPaid, yearly, balances } }
-}
-
 function pickCard(cards, method) {
   const open = cards.filter((card) => card.balance > 0.004 || card.interestDue > 0.004)
   if (!open.length) return null

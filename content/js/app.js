@@ -14,11 +14,8 @@ const state = {
   inputs: blankInputs(),
   snapshots: [],
   sidebarOpen: true,
-  panelOpen: true,
   resultsOpen: true,
   activity: 'calculators',
-  panelTab: 'schedule',
-  panelHeight: 248,
   historyQuery: '',
   paletteOpen: false,
   paletteQuery: '',
@@ -57,13 +54,13 @@ function load() {
     const parsed = JSON.parse(raw)
     if (isCalcId(parsed.activeId)) state.activeId = parsed.activeId
     if (parsed.sidebarOpen === false) state.sidebarOpen = false
-    if (parsed.panelOpen === false) state.panelOpen = false
     if (parsed.resultsOpen === false) state.resultsOpen = false
     if (parsed.inputs && typeof parsed.inputs === 'object') {
+      const fresh = blankInputs()
       for (const calc of calculators) {
         const saved = parsed.inputs[calc.id]
         if (!saved || typeof saved !== 'object') continue
-        const next = { ...calc.defaults }
+        const next = { ...fresh[calc.id] }
         for (const field of calc.fields) {
           if (field.kind === 'span') {
             for (const part of field.parts) {
@@ -108,7 +105,6 @@ function persist() {
       inputs: state.inputs,
       snapshots: state.snapshots,
       sidebarOpen: state.sidebarOpen,
-      panelOpen: state.panelOpen,
       resultsOpen: state.resultsOpen,
       editedAt: state.editedAt,
     }))
@@ -142,12 +138,9 @@ function renderChrome() {
   document.getElementById('crumb').innerHTML = `<span>${escapeHtml(calc.group)}</span><span class="crumb-sep">/</span><span>${escapeHtml(calc.name)}</span>`
   document.title = `${calc.name} — Melon`
   setPressed('toggle-sidebar', state.sidebarOpen)
-  setPressed('toggle-panel', state.panelOpen)
   setPressed('toggle-results', state.resultsOpen)
   document.getElementById('sidebar').hidden = !state.sidebarOpen
   document.getElementById('results').hidden = !state.resultsOpen
-  document.getElementById('panel').hidden = !state.panelOpen
-  if (state.panelOpen) document.getElementById('panel').style.height = `${state.panelHeight}px`
 }
 
 function renderActivity() {
@@ -194,7 +187,7 @@ function renderHistoryList() {
     return snap.title.toLowerCase().includes(query) || snap.summary.toLowerCase().includes(query)
   })
   if (state.snapshots.length === 0) {
-    list.innerHTML = `<div class="empty"><p>No saved calculations</p><p class="empty-hint">Save a result, then choose what goes in one PDF or Excel file.</p></div>`
+    list.innerHTML = `<div class="empty"><p>No saved calculations</p><p class="empty-hint">Save a result, or print it as PDF or Excel. It stays in this list.</p></div>`
     return
   }
   if (items.length === 0) {
@@ -514,6 +507,8 @@ function renderEditorHeader() {
       <button type="button" class="btn" data-action="reset">Reset</button>
       <button type="button" class="btn" data-action="reset-all">Reset all</button>
       <button type="button" class="btn" data-action="save" ${outcome.ok ? '' : 'disabled'}>${escapeHtml(state.saveLabel)}</button>
+      <button type="button" class="btn" data-action="print-current" data-format="pdf" ${outcome.ok ? '' : 'disabled'} title="Save to history and print a PDF">PDF</button>
+      <button type="button" class="btn" data-action="print-current" data-format="excel" ${outcome.ok ? '' : 'disabled'} title="Save to history and download Excel">Excel</button>
     </div>
   `
 }
@@ -578,8 +573,9 @@ function syncErrors(outcome) {
     if (handled.has(key)) continue
     applyFieldMessage(editor.querySelector(`[data-field="${key}"]`), msg, errors[key] || '', '')
   }
-  const save = document.querySelector('[data-action="save"]')
-  if (save) save.disabled = !outcome.ok
+  for (const action of ['save', 'print-current']) {
+    for (const button of document.querySelectorAll(`[data-action="${action}"]`)) button.disabled = !outcome.ok
+  }
 }
 
 function renderResults(outcome) {
@@ -616,37 +612,6 @@ function renderResults(outcome) {
   `
 }
 
-function scheduleTable(schedule) {
-  if (!schedule?.rows?.length) return `<div class="panel-empty">No schedule for this result.</div>`
-  const head = schedule.columns.map((column) => `<th class="${column.align}">${escapeHtml(column.label)}</th>`).join('')
-  const body = schedule.rows.map((row) => `
-    <tr>${schedule.columns.map((column) => `<td class="${column.align}">${escapeHtml(row[column.key] ?? '')}</td>`).join('')}</tr>
-  `).join('')
-  return `<table class="schedule"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`
-}
-
-function renderPanel(outcome) {
-  const panel = document.getElementById('panel')
-  panel.hidden = !state.panelOpen
-  if (!state.panelOpen) return
-  panel.style.height = `${state.panelHeight}px`
-  const allTable = outcome.ok ? outcome.result.all : null
-  const tab = state.panelTab === 'all' && allTable ? 'all' : state.panelTab === 'formula' ? 'formula' : 'schedule'
-  const body = !outcome.ok
-    ? `<div class="panel-empty">${escapeHtml(outcome.formError || 'Fix the inputs to see the schedule.')}</div>`
-    : tab === 'formula'
-      ? `<pre class="formula">${escapeHtml(outcome.result.formula.join('\n'))}</pre>`
-      : scheduleTable(tab === 'all' ? allTable : outcome.result.schedule)
-  document.getElementById('panel-inner').innerHTML = `
-    <div class="panel-tabs">
-      <button type="button" data-action="panel-tab" data-tab="schedule" aria-selected="${tab === 'schedule'}">Schedule</button>
-      ${allTable ? `<button type="button" data-action="panel-tab" data-tab="all" aria-selected="${tab === 'all'}">All</button>` : ''}
-      <button type="button" data-action="panel-tab" data-tab="formula" aria-selected="${tab === 'formula'}">Formula</button>
-    </div>
-    <div class="panel-scroll">${body}</div>
-  `
-}
-
 function renderStatus(outcome) {
   const summary = outcome.ok ? outcome.result.summary : (outcome.formError || 'Incomplete inputs')
   document.getElementById('statusbar').innerHTML = `
@@ -658,7 +623,6 @@ function renderStatus(outcome) {
     </div>
     <div class="status-right">
       <span><kbd>${mod}B</kbd> Sidebar</span>
-      <span><kbd>${mod}J</kbd> Schedule</span>
       <span><kbd>${mod}K</kbd> Search</span>
     </div>
   `
@@ -668,7 +632,6 @@ function renderStatus(outcome) {
 function updateOutput() {
   const outcome = computeCurrent()
   renderResults(outcome)
-  renderPanel(outcome)
   renderStatus(outcome)
   syncErrors(outcome)
 }
@@ -703,13 +666,6 @@ function toggleSidebar() {
   persist()
 }
 
-function togglePanel() {
-  state.panelOpen = !state.panelOpen
-  renderChrome()
-  renderPanel(computeCurrent())
-  persist()
-}
-
 function toggleResults() {
   state.resultsOpen = !state.resultsOpen
   renderChrome()
@@ -717,11 +673,11 @@ function toggleResults() {
   persist()
 }
 
-function saveSnapshot() {
+function recordSnapshot() {
   const outcome = computeCurrent()
-  if (!outcome.ok) return
+  if (!outcome.ok) return null
   const calc = getCalculator(state.activeId)
-  state.snapshots.unshift({
+  const snap = {
     id: crypto.randomUUID(),
     calcId: calc.id,
     title: calc.name,
@@ -737,16 +693,28 @@ function saveSnapshot() {
       all: outcome.result.all || null,
       chart: outcome.result.chart || null,
     },
-  })
+  }
+  state.snapshots.unshift(snap)
   state.snapshots = state.snapshots.slice(0, 30)
-  state.saveLabel = 'Saved'
   persist()
-  renderEditorHeader()
   if (state.activity === 'history') renderSidebar()
+  return snap
+}
+
+function saveSnapshot() {
+  if (!recordSnapshot()) return
+  state.saveLabel = 'Saved'
+  renderEditorHeader()
   window.setTimeout(() => {
     state.saveLabel = 'Save'
     renderEditorHeader()
   }, 1200)
+}
+
+function printCurrent(format) {
+  const snap = recordSnapshot()
+  if (!snap) return
+  downloadSnapshots([snap], format)
 }
 
 function resetActive() {
@@ -1001,12 +969,6 @@ function buildCommands() {
       title: state.sidebarOpen ? 'Hide sidebar' : 'Show sidebar',
       shortcut: `${mod}B`,
       run: () => toggleSidebar(),
-    },
-    {
-      group: 'Actions',
-      title: state.panelOpen ? 'Hide schedule' : 'Show schedule',
-      shortcut: `${mod}J`,
-      run: () => togglePanel(),
     },
     {
       group: 'Actions',
@@ -1357,7 +1319,6 @@ function onClick(event) {
   const action = btn.dataset.action
   if (action === 'toggle-brand') setBrandMenu(document.getElementById('brand-menu').hidden)
   else if (action === 'toggle-sidebar') toggleSidebar()
-  else if (action === 'toggle-panel') togglePanel()
   else if (action === 'toggle-results') toggleResults()
   else if (action === 'open-palette') openPalette()
   else if (action === 'close-palette') closePalette()
@@ -1370,6 +1331,7 @@ function onClick(event) {
   else if (action === 'reset') resetActive()
   else if (action === 'reset-all') resetAll()
   else if (action === 'save') saveSnapshot()
+  else if (action === 'print-current') printCurrent(btn.dataset.format === 'excel' ? 'excel' : 'pdf')
   else if (action === 'copy') copyResult()
   else if (action === 'restore') restoreSnapshot(btn.dataset.id)
   else if (action === 'delete-snapshot') deleteSnapshot(btn.dataset.id)
@@ -1398,10 +1360,7 @@ function onClick(event) {
     renderMaster()
   } else if (action === 'master-pdf') downloadMaster('pdf')
   else if (action === 'master-excel') downloadMaster('excel')
-  else if (action === 'panel-tab') {
-    state.panelTab = btn.dataset.tab
-    renderPanel(computeCurrent())
-  } else if (action === 'add-item') addSaleItem()
+  else if (action === 'add-item') addSaleItem()
   else if (action === 'remove-item') removeSaleItem(Number(btn.dataset.index))
   else if (action === 'add-line') addLine(btn.dataset.field)
   else if (action === 'remove-line') removeLine(btn.dataset.field, Number(btn.dataset.index))
@@ -1542,9 +1501,6 @@ function onKeyDown(event) {
   } else if (key === 'b' && !event.altKey) {
     event.preventDefault()
     toggleSidebar()
-  } else if (key === 'j' && !event.shiftKey) {
-    event.preventDefault()
-    togglePanel()
   }
 }
 
@@ -1591,30 +1547,7 @@ function bind() {
     if (isCalcId(id)) selectCalculator(id)
   })
 
-  const handle = document.getElementById('panel-resize')
-  handle.addEventListener('pointerdown', (event) => {
-    if (!state.panelOpen) return
-    event.preventDefault()
-    const startY = event.clientY
-    const startH = state.panelHeight
-    function move(ev) {
-      state.panelHeight = Math.min(560, Math.max(140, startH + startY - ev.clientY))
-      document.getElementById('panel').style.height = `${state.panelHeight}px`
-    }
-    function stop() {
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', stop)
-    }
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', stop)
-  })
-  handle.addEventListener('dblclick', () => {
-    state.panelHeight = 248
-    document.getElementById('panel').style.height = '248px'
-  })
-
   document.querySelector('[data-action="toggle-sidebar"]').title = `Toggle sidebar (${mod}B)`
-  document.querySelector('[data-action="toggle-panel"]').title = `Toggle schedule (${mod}J)`
   document.querySelector('[data-action="toggle-results"]').title = 'Toggle result'
   document.getElementById('search-kbd').textContent = `${mod}K`
 }

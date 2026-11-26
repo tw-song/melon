@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#141414" />
-    <meta name="description" content="Melon calculators for growth, spending, pay, and planning." />
+    <meta name="description" content="Melon calculators for growth, borrowing, spending, and planning." />
     <title>Melon</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%20%20%3Cpath%20fill%3D%22%2314612c%22%20d%3D%22M0%200A100%20100%200%200%201%20100%20100H0Z%22%2F%3E%0A%20%20%3Cpath%20fill%3D%22%238fbf62%22%20d%3D%22M0%2012A88%2088%200%200%201%2088%20100H0Z%22%2F%3E%0A%20%20%3Cpath%20fill%3D%22%23ef5d6c%22%20d%3D%22M0%2024A76%2076%200%200%201%2076%20100H0Z%22%2F%3E%0A%20%20%3Cpath%20fill%3D%22%23ffc4c2%22%20d%3D%22M6%2030c8%201%2014%206%2016%2013-4-6-10-9-16-10Z%22%2F%3E%0A%20%20%3Cellipse%20fill%3D%22%233b2418%22%20cx%3D%2232%22%20cy%3D%2248%22%20rx%3D%224.8%22%20ry%3D%227.6%22%20transform%3D%22rotate%28-32%2032%2048%29%22%2F%3E%0A%20%20%3Cellipse%20fill%3D%22%233b2418%22%20cx%3D%2252%22%20cy%3D%2262%22%20rx%3D%224.3%22%20ry%3D%226.8%22%20transform%3D%22rotate%2816%2052%2062%29%22%2F%3E%0A%20%20%3Cellipse%20fill%3D%22%233b2418%22%20cx%3D%2234%22%20cy%3D%2272%22%20rx%3D%224%22%20ry%3D%226.2%22%20transform%3D%22rotate%28-56%2034%2072%29%22%2F%3E%0A%3C%2Fsvg%3E" type="image/svg+xml" />
     <style>
@@ -80,8 +80,6 @@ button:focus-visible,
 .headline-value,
 .headline-detail,
 .stats,
-.formula,
-.schedule,
 .lede,
 .field-hint,
 .field-error,
@@ -874,104 +872,6 @@ kbd {
   font-size: 11px;
 }
 
-.panel {
-  position: relative;
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  background: var(--bg-chrome);
-  border-top: 1px solid var(--line);
-}
-
-#panel-inner {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.resize {
-  position: absolute;
-  top: -3px;
-  left: 0;
-  right: 0;
-  height: 6px;
-  cursor: ns-resize;
-  z-index: 3;
-}
-
-.resize::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 2px;
-  height: 1px;
-}
-
-.resize:hover::after { background: rgba(255, 255, 255, 0.28); }
-
-.panel-tabs {
-  flex: none;
-  display: flex;
-  gap: 2px;
-  padding: 0 8px;
-  border-bottom: 1px solid var(--line);
-}
-
-.panel-tabs button {
-  height: 30px;
-  padding: 0 10px;
-  color: var(--fg-muted);
-  font-size: 12px;
-}
-
-.panel-tabs button:hover { color: var(--fg-secondary); }
-.panel-tabs button[aria-selected="true"] {
-  color: var(--fg);
-  box-shadow: inset 0 -1px 0 var(--fg);
-}
-
-.panel-scroll { flex: 1; overflow: auto; min-height: 0; }
-.panel-empty { padding: 16px; color: var(--fg-muted); }
-
-.schedule { width: 100%; border-collapse: collapse; }
-.schedule th,
-.schedule td { padding: 7px 12px; white-space: nowrap; }
-.schedule th {
-  position: sticky;
-  top: 0;
-  background: var(--bg-chrome);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--fg-muted);
-}
-.schedule td {
-  font-family: var(--mono);
-  font-size: 12px;
-  border-top: 1px solid var(--line);
-}
-.schedule tbody tr:hover td { background: rgba(255, 255, 255, 0.03); }
-.left { text-align: left; }
-.right { text-align: right; }
-
-.formula {
-  margin: 12px;
-  padding: 12px 14px;
-  overflow: auto;
-  background: #101010;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  color: #c8c8c8;
-  font-family: var(--mono);
-  font-size: 12px;
-  line-height: 1.65;
-  white-space: pre-wrap;
-}
-
 .statusbar {
   height: 26px;
   flex: none;
@@ -1230,9 +1130,6 @@ input:-webkit-autofill {
               <p>Updated on November 26, 2026.</p>
             </div>
           </div>
-          <button type="button" class="icon-btn" data-action="toggle-panel" aria-pressed="true" aria-label="Toggle schedule">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 14h16"/></svg>
-          </button>
           <button type="button" class="icon-btn" data-action="toggle-results" aria-pressed="true" aria-label="Toggle result">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M14 5v14"/></svg>
           </button>
@@ -1265,10 +1162,6 @@ input:-webkit-autofill {
             </main>
             <aside class="results" id="results" aria-label="Result"></aside>
           </div>
-          <section class="panel" id="panel" aria-label="Schedule">
-            <div class="resize" id="panel-resize" title="Drag to resize. Double-click to reset."></div>
-            <div id="panel-inner"></div>
-          </section>
         </div>
       </div>
       <footer class="statusbar" id="statusbar"></footer>
@@ -1360,17 +1253,6 @@ const __mod_format = (() => {
     return parts.join(' ') || '0 months'
   }
 
-  function formatYears(years) {
-    if (Math.abs(years - 1) < 1e-9) return '1 year'
-    const digits = Number.isInteger(years) ? 0 : 1
-    return `${plain(years, digits)} years`
-  }
-
-  function formatAge(age) {
-    const rounded = Math.round(age * 10) / 10
-    return Number.isInteger(rounded) ? String(rounded) : plain(rounded, 1)
-  }
-
   function addMonths(start, months) {
     const date = new Date(start.getTime())
     const day = date.getDate()
@@ -1396,7 +1278,7 @@ const __mod_format = (() => {
     if (days < 30) return `${days}d ago`
     return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
   }
-  return { money, compactMoney, plain, percentNumber, sig, parseLooseNumber, formatDuration, formatYears, formatAge, addMonths, formatMonthYear, timeAgo }
+  return { money, compactMoney, plain, percentNumber, sig, parseLooseNumber, formatDuration, addMonths, formatMonthYear, timeAgo }
 })()
 
 const __mod_html = (() => {
@@ -1679,58 +1561,6 @@ const __mod_simulate = (() => {
     }
   }
 
-  function payOffCard(balance, annualRatePercent, payment) {
-    if (!(balance > 0) || !(payment > 0)) {
-      return { ok: false, error: 'Enter a balance and a payment greater than zero.' }
-    }
-
-    const r = annualRatePercent / 100 / 12
-    const maxMonths = 600
-    let bal = balance
-    let totalInterest = 0
-    let totalPaid = 0
-    const balances = [balance]
-    const yearly = []
-    let yPay = 0
-    let yPrin = 0
-    let yInt = 0
-    let year = 1
-    let payoffMonths = 0
-
-    for (let m = 1; m <= maxMonths && bal > 0.004; m++) {
-      const interest = bal * r
-      let principalPaid = payment - interest
-      if (principalPaid <= 0.004) {
-        return { ok: false, error: 'This payment does not cover monthly interest, so the balance keeps growing.' }
-      }
-      if (principalPaid > bal) principalPaid = bal
-      const paid = principalPaid + interest
-      bal -= principalPaid
-      if (bal < 0.005) bal = 0
-      if (overflowed(totalInterest + interest)) return { ok: false, error: TOO_LARGE }
-      totalInterest += interest
-      totalPaid += paid
-      yPay += paid
-      yPrin += principalPaid
-      yInt += interest
-      payoffMonths = m
-      if (m % 12 === 0 || bal === 0) {
-        yearly.push({ year, payment: yPay, principal: yPrin, interest: yInt, balance: bal })
-        balances.push(bal)
-        yPay = 0
-        yPrin = 0
-        yInt = 0
-        if (bal > 0) year += 1
-      }
-    }
-
-    if (bal > 0.005) {
-      return { ok: false, error: 'This balance takes more than 50 years to pay off. Raise the payment.' }
-    }
-
-    return { ok: true, value: { payoffMonths, totalInterest, totalPaid, yearly, balances } }
-  }
-
   function pickCard(cards, method) {
     const open = cards.filter((card) => card.balance > 0.004 || card.interestDue > 0.004)
     if (!open.length) return null
@@ -1912,7 +1742,7 @@ const __mod_simulate = (() => {
 
     return { ok: true, value: { futureValue: balance, rows, balances } }
   }
-  return { projectCompound, amortize, payOffCard, payOffCards, monthsToGoal, paymentForTarget, projectMonthly }
+  return { projectCompound, amortize, payOffCards, monthsToGoal, paymentForTarget, projectMonthly }
 })()
 
 const __mod_subscriptions = (() => {
@@ -3495,12 +3325,6 @@ const __mod_calculators = (() => {
       }
       return !sameStoredValue(values[field.key], calc.defaults[field.key])
     })
-  }
-
-  function defaultInputs() {
-    const inputs = {}
-    for (const calc of calculators) inputs[calc.id] = { ...calc.defaults }
-    return inputs
   }
 
   function blankFieldValue(field) {
@@ -5930,7 +5754,7 @@ const __mod_calculators = (() => {
       },
     }
   }
-  return { diminishPresetRate, MAX_SALE_ITEMS, parseSaleItems, parseLines, normalizePassiveSources, setProgramContext, subscriptionLink, noteDtiEdit, exchangeOptions, setExchangeRates, getExchangeState, calculators, isCalcId, getCalculator, visibleFields, fieldsForReport, defaultInputs, blankInputs, evaluateExpression }
+  return { diminishPresetRate, MAX_SALE_ITEMS, parseSaleItems, parseLines, normalizePassiveSources, setProgramContext, subscriptionLink, noteDtiEdit, exchangeOptions, setExchangeRates, getExchangeState, calculators, isCalcId, getCalculator, visibleFields, fieldsForReport, blankInputs, evaluateExpression }
 })()
 
 const __mod_icons = (() => {
@@ -6629,11 +6453,8 @@ const __mod_app = (() => {
     inputs: blankInputs(),
     snapshots: [],
     sidebarOpen: true,
-    panelOpen: true,
     resultsOpen: true,
     activity: 'calculators',
-    panelTab: 'schedule',
-    panelHeight: 248,
     historyQuery: '',
     paletteOpen: false,
     paletteQuery: '',
@@ -6672,13 +6493,13 @@ const __mod_app = (() => {
       const parsed = JSON.parse(raw)
       if (isCalcId(parsed.activeId)) state.activeId = parsed.activeId
       if (parsed.sidebarOpen === false) state.sidebarOpen = false
-      if (parsed.panelOpen === false) state.panelOpen = false
       if (parsed.resultsOpen === false) state.resultsOpen = false
       if (parsed.inputs && typeof parsed.inputs === 'object') {
+        const fresh = blankInputs()
         for (const calc of calculators) {
           const saved = parsed.inputs[calc.id]
           if (!saved || typeof saved !== 'object') continue
-          const next = { ...calc.defaults }
+          const next = { ...fresh[calc.id] }
           for (const field of calc.fields) {
             if (field.kind === 'span') {
               for (const part of field.parts) {
@@ -6723,7 +6544,6 @@ const __mod_app = (() => {
         inputs: state.inputs,
         snapshots: state.snapshots,
         sidebarOpen: state.sidebarOpen,
-        panelOpen: state.panelOpen,
         resultsOpen: state.resultsOpen,
         editedAt: state.editedAt,
       }))
@@ -6757,12 +6577,9 @@ const __mod_app = (() => {
     document.getElementById('crumb').innerHTML = `<span>${escapeHtml(calc.group)}</span><span class="crumb-sep">/</span><span>${escapeHtml(calc.name)}</span>`
     document.title = `${calc.name} — Melon`
     setPressed('toggle-sidebar', state.sidebarOpen)
-    setPressed('toggle-panel', state.panelOpen)
     setPressed('toggle-results', state.resultsOpen)
     document.getElementById('sidebar').hidden = !state.sidebarOpen
     document.getElementById('results').hidden = !state.resultsOpen
-    document.getElementById('panel').hidden = !state.panelOpen
-    if (state.panelOpen) document.getElementById('panel').style.height = `${state.panelHeight}px`
   }
 
   function renderActivity() {
@@ -6809,7 +6626,7 @@ const __mod_app = (() => {
       return snap.title.toLowerCase().includes(query) || snap.summary.toLowerCase().includes(query)
     })
     if (state.snapshots.length === 0) {
-      list.innerHTML = `<div class="empty"><p>No saved calculations</p><p class="empty-hint">Save a result, then choose what goes in one PDF or Excel file.</p></div>`
+      list.innerHTML = `<div class="empty"><p>No saved calculations</p><p class="empty-hint">Save a result, or print it as PDF or Excel. It stays in this list.</p></div>`
       return
     }
     if (items.length === 0) {
@@ -7129,6 +6946,8 @@ const __mod_app = (() => {
         <button type="button" class="btn" data-action="reset">Reset</button>
         <button type="button" class="btn" data-action="reset-all">Reset all</button>
         <button type="button" class="btn" data-action="save" ${outcome.ok ? '' : 'disabled'}>${escapeHtml(state.saveLabel)}</button>
+        <button type="button" class="btn" data-action="print-current" data-format="pdf" ${outcome.ok ? '' : 'disabled'} title="Save to history and print a PDF">PDF</button>
+        <button type="button" class="btn" data-action="print-current" data-format="excel" ${outcome.ok ? '' : 'disabled'} title="Save to history and download Excel">Excel</button>
       </div>
     `
   }
@@ -7193,8 +7012,9 @@ const __mod_app = (() => {
       if (handled.has(key)) continue
       applyFieldMessage(editor.querySelector(`[data-field="${key}"]`), msg, errors[key] || '', '')
     }
-    const save = document.querySelector('[data-action="save"]')
-    if (save) save.disabled = !outcome.ok
+    for (const action of ['save', 'print-current']) {
+      for (const button of document.querySelectorAll(`[data-action="${action}"]`)) button.disabled = !outcome.ok
+    }
   }
 
   function renderResults(outcome) {
@@ -7231,37 +7051,6 @@ const __mod_app = (() => {
     `
   }
 
-  function scheduleTable(schedule) {
-    if (!schedule?.rows?.length) return `<div class="panel-empty">No schedule for this result.</div>`
-    const head = schedule.columns.map((column) => `<th class="${column.align}">${escapeHtml(column.label)}</th>`).join('')
-    const body = schedule.rows.map((row) => `
-      <tr>${schedule.columns.map((column) => `<td class="${column.align}">${escapeHtml(row[column.key] ?? '')}</td>`).join('')}</tr>
-    `).join('')
-    return `<table class="schedule"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`
-  }
-
-  function renderPanel(outcome) {
-    const panel = document.getElementById('panel')
-    panel.hidden = !state.panelOpen
-    if (!state.panelOpen) return
-    panel.style.height = `${state.panelHeight}px`
-    const allTable = outcome.ok ? outcome.result.all : null
-    const tab = state.panelTab === 'all' && allTable ? 'all' : state.panelTab === 'formula' ? 'formula' : 'schedule'
-    const body = !outcome.ok
-      ? `<div class="panel-empty">${escapeHtml(outcome.formError || 'Fix the inputs to see the schedule.')}</div>`
-      : tab === 'formula'
-        ? `<pre class="formula">${escapeHtml(outcome.result.formula.join('\n'))}</pre>`
-        : scheduleTable(tab === 'all' ? allTable : outcome.result.schedule)
-    document.getElementById('panel-inner').innerHTML = `
-      <div class="panel-tabs">
-        <button type="button" data-action="panel-tab" data-tab="schedule" aria-selected="${tab === 'schedule'}">Schedule</button>
-        ${allTable ? `<button type="button" data-action="panel-tab" data-tab="all" aria-selected="${tab === 'all'}">All</button>` : ''}
-        <button type="button" data-action="panel-tab" data-tab="formula" aria-selected="${tab === 'formula'}">Formula</button>
-      </div>
-      <div class="panel-scroll">${body}</div>
-    `
-  }
-
   function renderStatus(outcome) {
     const summary = outcome.ok ? outcome.result.summary : (outcome.formError || 'Incomplete inputs')
     document.getElementById('statusbar').innerHTML = `
@@ -7273,7 +7062,6 @@ const __mod_app = (() => {
       </div>
       <div class="status-right">
         <span><kbd>${mod}B</kbd> Sidebar</span>
-        <span><kbd>${mod}J</kbd> Schedule</span>
         <span><kbd>${mod}K</kbd> Search</span>
       </div>
     `
@@ -7283,7 +7071,6 @@ const __mod_app = (() => {
   function updateOutput() {
     const outcome = computeCurrent()
     renderResults(outcome)
-    renderPanel(outcome)
     renderStatus(outcome)
     syncErrors(outcome)
   }
@@ -7318,13 +7105,6 @@ const __mod_app = (() => {
     persist()
   }
 
-  function togglePanel() {
-    state.panelOpen = !state.panelOpen
-    renderChrome()
-    renderPanel(computeCurrent())
-    persist()
-  }
-
   function toggleResults() {
     state.resultsOpen = !state.resultsOpen
     renderChrome()
@@ -7332,11 +7112,11 @@ const __mod_app = (() => {
     persist()
   }
 
-  function saveSnapshot() {
+  function recordSnapshot() {
     const outcome = computeCurrent()
-    if (!outcome.ok) return
+    if (!outcome.ok) return null
     const calc = getCalculator(state.activeId)
-    state.snapshots.unshift({
+    const snap = {
       id: crypto.randomUUID(),
       calcId: calc.id,
       title: calc.name,
@@ -7352,16 +7132,28 @@ const __mod_app = (() => {
         all: outcome.result.all || null,
         chart: outcome.result.chart || null,
       },
-    })
+    }
+    state.snapshots.unshift(snap)
     state.snapshots = state.snapshots.slice(0, 30)
-    state.saveLabel = 'Saved'
     persist()
-    renderEditorHeader()
     if (state.activity === 'history') renderSidebar()
+    return snap
+  }
+
+  function saveSnapshot() {
+    if (!recordSnapshot()) return
+    state.saveLabel = 'Saved'
+    renderEditorHeader()
     window.setTimeout(() => {
       state.saveLabel = 'Save'
       renderEditorHeader()
     }, 1200)
+  }
+
+  function printCurrent(format) {
+    const snap = recordSnapshot()
+    if (!snap) return
+    downloadSnapshots([snap], format)
   }
 
   function resetActive() {
@@ -7616,12 +7408,6 @@ const __mod_app = (() => {
         title: state.sidebarOpen ? 'Hide sidebar' : 'Show sidebar',
         shortcut: `${mod}B`,
         run: () => toggleSidebar(),
-      },
-      {
-        group: 'Actions',
-        title: state.panelOpen ? 'Hide schedule' : 'Show schedule',
-        shortcut: `${mod}J`,
-        run: () => togglePanel(),
       },
       {
         group: 'Actions',
@@ -7972,7 +7758,6 @@ const __mod_app = (() => {
     const action = btn.dataset.action
     if (action === 'toggle-brand') setBrandMenu(document.getElementById('brand-menu').hidden)
     else if (action === 'toggle-sidebar') toggleSidebar()
-    else if (action === 'toggle-panel') togglePanel()
     else if (action === 'toggle-results') toggleResults()
     else if (action === 'open-palette') openPalette()
     else if (action === 'close-palette') closePalette()
@@ -7985,6 +7770,7 @@ const __mod_app = (() => {
     else if (action === 'reset') resetActive()
     else if (action === 'reset-all') resetAll()
     else if (action === 'save') saveSnapshot()
+    else if (action === 'print-current') printCurrent(btn.dataset.format === 'excel' ? 'excel' : 'pdf')
     else if (action === 'copy') copyResult()
     else if (action === 'restore') restoreSnapshot(btn.dataset.id)
     else if (action === 'delete-snapshot') deleteSnapshot(btn.dataset.id)
@@ -8013,10 +7799,7 @@ const __mod_app = (() => {
       renderMaster()
     } else if (action === 'master-pdf') downloadMaster('pdf')
     else if (action === 'master-excel') downloadMaster('excel')
-    else if (action === 'panel-tab') {
-      state.panelTab = btn.dataset.tab
-      renderPanel(computeCurrent())
-    } else if (action === 'add-item') addSaleItem()
+    else if (action === 'add-item') addSaleItem()
     else if (action === 'remove-item') removeSaleItem(Number(btn.dataset.index))
     else if (action === 'add-line') addLine(btn.dataset.field)
     else if (action === 'remove-line') removeLine(btn.dataset.field, Number(btn.dataset.index))
@@ -8157,9 +7940,6 @@ const __mod_app = (() => {
     } else if (key === 'b' && !event.altKey) {
       event.preventDefault()
       toggleSidebar()
-    } else if (key === 'j' && !event.shiftKey) {
-      event.preventDefault()
-      togglePanel()
     }
   }
 
@@ -8206,30 +7986,7 @@ const __mod_app = (() => {
       if (isCalcId(id)) selectCalculator(id)
     })
 
-    const handle = document.getElementById('panel-resize')
-    handle.addEventListener('pointerdown', (event) => {
-      if (!state.panelOpen) return
-      event.preventDefault()
-      const startY = event.clientY
-      const startH = state.panelHeight
-      function move(ev) {
-        state.panelHeight = Math.min(560, Math.max(140, startH + startY - ev.clientY))
-        document.getElementById('panel').style.height = `${state.panelHeight}px`
-      }
-      function stop() {
-        window.removeEventListener('pointermove', move)
-        window.removeEventListener('pointerup', stop)
-      }
-      window.addEventListener('pointermove', move)
-      window.addEventListener('pointerup', stop)
-    })
-    handle.addEventListener('dblclick', () => {
-      state.panelHeight = 248
-      document.getElementById('panel').style.height = '248px'
-    })
-
     document.querySelector('[data-action="toggle-sidebar"]').title = `Toggle sidebar (${mod}B)`
-    document.querySelector('[data-action="toggle-panel"]').title = `Toggle schedule (${mod}J)`
     document.querySelector('[data-action="toggle-results"]').title = 'Toggle result'
     document.getElementById('search-kbd').textContent = `${mod}K`
   }

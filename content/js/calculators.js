@@ -1518,12 +1518,6 @@ export function fieldsForReport(calc, values, enteredOnly = false) {
   })
 }
 
-export function defaultInputs() {
-  const inputs = {}
-  for (const calc of calculators) inputs[calc.id] = { ...calc.defaults }
-  return inputs
-}
-
 function blankFieldValue(field) {
   if (field.kind === 'number' || field.kind === 'slider' || field.kind === 'text' || field.kind === 'keypad') return ''
   if (field.kind === 'items') return JSON.stringify([{ comment: '', price: '', quantity: '' }])

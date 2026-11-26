@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#141414" />
-    <meta name="description" content="Melon calculators for growth, spending, pay, and planning." />
+    <meta name="description" content="Melon calculators for growth, borrowing, spending, and planning." />
     <title>Melon</title>
     <link rel="icon" href="../icons/melon.svg" type="image/svg+xml" />
     <link rel="icon" href="../icons/favicon.ico" sizes="32x32" />
@@ -29,9 +29,6 @@
               <p>Updated on November 26, 2026.</p>
             </div>
           </div>
-          <button type="button" class="icon-btn" data-action="toggle-panel" aria-pressed="true" aria-label="Toggle schedule">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 14h16"/></svg>
-          </button>
           <button type="button" class="icon-btn" data-action="toggle-results" aria-pressed="true" aria-label="Toggle result">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M14 5v14"/></svg>
           </button>
@@ -64,10 +61,6 @@
             </main>
             <aside class="results" id="results" aria-label="Result"></aside>
           </div>
-          <section class="panel" id="panel" aria-label="Schedule">
-            <div class="resize" id="panel-resize" title="Drag to resize. Double-click to reset."></div>
-            <div id="panel-inner"></div>
-          </section>
         </div>
       </div>
       <footer class="statusbar" id="statusbar"></footer>

@@ -68,8 +68,6 @@ button:focus-visible,
 .headline-value,
 .headline-detail,
 .stats,
-.formula,
-.schedule,
 .lede,
 .field-hint,
 .field-error,
@@ -860,104 +858,6 @@ kbd {
   margin: 18px 0 0;
   color: var(--fg-faint);
   font-size: 11px;
-}
-
-.panel {
-  position: relative;
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  background: var(--bg-chrome);
-  border-top: 1px solid var(--line);
-}
-
-#panel-inner {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.resize {
-  position: absolute;
-  top: -3px;
-  left: 0;
-  right: 0;
-  height: 6px;
-  cursor: ns-resize;
-  z-index: 3;
-}
-
-.resize::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 2px;
-  height: 1px;
-}
-
-.resize:hover::after { background: rgba(255, 255, 255, 0.28); }
-
-.panel-tabs {
-  flex: none;
-  display: flex;
-  gap: 2px;
-  padding: 0 8px;
-  border-bottom: 1px solid var(--line);
-}
-
-.panel-tabs button {
-  height: 30px;
-  padding: 0 10px;
-  color: var(--fg-muted);
-  font-size: 12px;
-}
-
-.panel-tabs button:hover { color: var(--fg-secondary); }
-.panel-tabs button[aria-selected="true"] {
-  color: var(--fg);
-  box-shadow: inset 0 -1px 0 var(--fg);
-}
-
-.panel-scroll { flex: 1; overflow: auto; min-height: 0; }
-.panel-empty { padding: 16px; color: var(--fg-muted); }
-
-.schedule { width: 100%; border-collapse: collapse; }
-.schedule th,
-.schedule td { padding: 7px 12px; white-space: nowrap; }
-.schedule th {
-  position: sticky;
-  top: 0;
-  background: var(--bg-chrome);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--fg-muted);
-}
-.schedule td {
-  font-family: var(--mono);
-  font-size: 12px;
-  border-top: 1px solid var(--line);
-}
-.schedule tbody tr:hover td { background: rgba(255, 255, 255, 0.03); }
-.left { text-align: left; }
-.right { text-align: right; }
-
-.formula {
-  margin: 12px;
-  padding: 12px 14px;
-  overflow: auto;
-  background: #101010;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  color: #c8c8c8;
-  font-family: var(--mono);
-  font-size: 12px;
-  line-height: 1.65;
-  white-space: pre-wrap;
 }
 
 .statusbar {

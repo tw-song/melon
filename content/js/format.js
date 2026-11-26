@@ -66,17 +66,6 @@ export function formatDuration(months) {
   return parts.join(' ') || '0 months'
 }
 
-export function formatYears(years) {
-  if (Math.abs(years - 1) < 1e-9) return '1 year'
-  const digits = Number.isInteger(years) ? 0 : 1
-  return `${plain(years, digits)} years`
-}
-
-export function formatAge(age) {
-  const rounded = Math.round(age * 10) / 10
-  return Number.isInteger(rounded) ? String(rounded) : plain(rounded, 1)
-}
-
 export function addMonths(start, months) {
   const date = new Date(start.getTime())
   const day = date.getDate()
