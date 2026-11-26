@@ -1,5 +1,5 @@
 import { renderChart } from './chart.js'
-import { MAX_SALE_ITEMS, blankInputs, calculators, defaultInputs, getCalculator, getExchangeState, isCalcId, normalizePassiveSources, noteDtiEdit, parseLines, parseSaleItems, setExchangeRates, setProgramContext, visibleFields } from './calculators.js'
+import { MAX_SALE_ITEMS, blankInputs, calculators, diminishPresetRate, getCalculator, getExchangeState, isCalcId, normalizePassiveSources, noteDtiEdit, parseLines, parseSaleItems, setExchangeRates, setProgramContext, visibleFields } from './calculators.js'
 import { timeAgo } from './format.js'
 import { escapeHtml } from './html.js'
 import { icon } from './icons.js'
@@ -11,7 +11,7 @@ const mod = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘' : 'Ctrl+'
 
 const state = {
   activeId: 'compound',
-  inputs: defaultInputs(),
+  inputs: blankInputs(),
   snapshots: [],
   sidebarOpen: true,
   panelOpen: true,
@@ -71,7 +71,7 @@ function load() {
             }
           } else if (typeof saved[field.key] === 'string') next[field.key] = saved[field.key]
         }
-        if (['rent', 'carloan', 'carlease'].includes(calc.id) && typeof saved.termUnit === 'string') {
+        if (calc.id === 'rent' && typeof saved.termUnit === 'string') {
           if (saved.termUnit === 'months') {
             next.years = '0'
             next.days = '0'
@@ -97,7 +97,7 @@ function load() {
     }
     if (Array.isArray(parsed.snapshots)) state.snapshots = parsed.snapshots.filter(isSnapshot).slice(0, 30)
   } catch {
-    // Keep the built-in examples when storage can't be read.
+    // Leave the inputs blank when storage can't be read.
   }
 }
 
@@ -163,14 +163,14 @@ function renderActivity() {
 }
 
 function renderCalcList() {
-  return ['Growth', 'Borrowing', 'Credit', 'Spending', 'Pay', 'Planning', 'Net worth', 'Currency', 'Scientific', 'Tools'].map((group) => {
+  return ['Growth', 'Borrowing', 'Spending', 'Planning', 'Net worth', 'Currency', 'Scientific', 'Tools'].flatMap((group) => {
     const items = calculators.filter((calc) => calc.group === group).map((calc) => `
       <button type="button" class="nav-item" id="calc-${calc.id}" data-action="select-calc" data-id="${calc.id}" ${calc.id === state.activeId ? 'aria-current="true"' : ''}>
         ${icon(calc.icon, 15)}
         <span>${escapeHtml(calc.name)}</span>
       </button>
     `).join('')
-    return `<div class="group-label">${group}</div>${items}`
+    return items ? [`<div class="group-label">${group}</div>${items}`] : []
   }).join('')
 }
 
@@ -339,8 +339,9 @@ function renderField(field, values, errors) {
     const rows = parseLines(value, field.blank)
     const limit = field.max || 8
     const noun = field.itemNoun || 'item'
-    const wide = field.columns.filter((column) => column.wide)
-    const compact = field.columns.filter((column) => !column.wide)
+    const columns = field.columns.filter((column) => !column.showIf || column.showIf(values))
+    const wide = columns.filter((column) => column.wide)
+    const compact = columns.filter((column) => !column.wide)
     const lineControl = (column, row, index) => {
       const key = `${field.key}-${index}-${column.key}`
       const label = `${column.label} for ${noun} ${index + 1}`
@@ -366,7 +367,7 @@ function renderField(field, values, errors) {
       return `
         <span class="control${errors[key] ? ' invalid' : ''}${locked ? ' locked' : ''}" data-field="${key}">
           ${column.prefix ? `<span class="affix">${escapeHtml(column.prefix)}</span>` : ''}
-          <input class="${column.prefix ? '' : 'no-prefix'}" inputmode="decimal" spellcheck="false" ${locked ? 'readonly' : ''} data-line-field="${field.key}" data-line-index="${index}" data-line-key="${column.key}" aria-label="${escapeHtml(label)}" value="${escapeHtml(shown ?? '')}" />
+          <input class="${column.prefix ? '' : 'no-prefix'}" inputmode="decimal" spellcheck="false" placeholder="${escapeHtml(column.placeholder || '')}" ${locked ? 'readonly' : ''} data-line-field="${field.key}" data-line-index="${index}" data-line-key="${column.key}" aria-label="${escapeHtml(label)}" value="${escapeHtml(shown ?? '')}" />
           ${column.suffix ? `<span class="affix">${escapeHtml(column.suffix)}</span>` : ''}
         </span>
       `
@@ -391,14 +392,14 @@ function renderField(field, values, errors) {
           ${rows.map((row, index) => wide.length ? `
             <div class="item-card">
               ${wide.map((column) => lineField(column, row, index)).join('')}
-              <div class="line-amounts card-figures${compact.length <= 2 ? ' card-figures-short' : ''}">
+              <div class="line-amounts card-figures${compact.length <= 2 ? ' card-figures-short' : ''}${compact.length >= 4 ? ' card-figures-limits' : ''}">
                 ${compact.map((column) => lineField(column, row, index)).join('')}
                 ${removeButton(index)}
               </div>
             </div>
           ` : `
             <div class="line-amounts">
-              ${field.columns.map((column) => lineField(column, row, index)).join('')}
+              ${columns.map((column) => lineField(column, row, index)).join('')}
               ${removeButton(index)}
             </div>
           `).join('')}
@@ -807,16 +808,7 @@ function snapshotOutcome(snap) {
   return getCalculator(snap.calcId).compute(snapshotValues(snap))
 }
 
-function nativeHandlers() {
-  return window.webkit?.messageHandlers
-}
-
 function printReport(html, title) {
-  const print = nativeHandlers()?.melonPrint
-  if (print) {
-    print.postMessage({ html, title })
-    return
-  }
   const frame = document.createElement('iframe')
   frame.title = title
   frame.setAttribute('aria-hidden', 'true')
@@ -837,17 +829,6 @@ function printReport(html, title) {
 }
 
 function downloadBytes(bytes, filename) {
-  const save = nativeHandlers()?.melonSave
-  if (save) {
-    const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)
-    let binary = ''
-    const chunk = 0x8000
-    for (let i = 0; i < data.length; i += chunk) {
-      binary += String.fromCharCode(...data.subarray(i, i + chunk))
-    }
-    save.postMessage({ filename, base64: btoa(binary) })
-    return
-  }
   const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
@@ -1295,6 +1276,15 @@ function onFieldInput(event) {
   }
   if (!el.name || el.readOnly) return
   state.inputs[state.activeId][el.name] = el.value
+  if (state.activeId === 'diminish' && el.name === 'asset') {
+    const preset = diminishPresetRate(el.value)
+    if (preset != null) state.inputs.diminish.rate = preset
+    markEdited()
+    renderForm()
+    updateOutput()
+    persist()
+    return
+  }
   if (state.activeId === 'dti' && ['wages', 'housing', 'auto', 'cards', 'subscriptions'].includes(el.name)) {
     noteDtiEdit(state.inputs.dti, el.name, el.value)
   }
@@ -1680,17 +1670,7 @@ async function loadExchangeRates({ force = false } = {}) {
   return exchangeRequest
 }
 
-function preventAccidentalSelection() {
-  if (!document.documentElement.classList.contains('melon-app')) return
-  document.addEventListener('selectstart', (event) => {
-    const target = event.target
-    if (target instanceof Element && target.closest('input, textarea')) return
-    event.preventDefault()
-  })
-}
-
 function boot() {
-  preventAccidentalSelection()
   load()
   const hash = location.hash.replace(/^#/, '')
   if (isCalcId(hash)) state.activeId = hash

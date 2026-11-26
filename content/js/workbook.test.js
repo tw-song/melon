@@ -7,10 +7,10 @@ test('an excel workbook stores inputs, the result, and outputs', () => {
   const calc = getCalculator('mortgage')
   const values = { ...calc.defaults }
   const outcome = calc.compute(values)
-  const loan = getCalculator('loan')
+  const rent = getCalculator('rent')
   const sheets = sheetsForEntries([
     { calc, values, savedAt: Date.UTC(2026, 9, 18, 22, 0), outcome },
-    { calc: loan, values: { ...loan.defaults, extra: '' }, savedAt: Date.UTC(2026, 9, 18, 22, 5), outcome: loan.compute({ ...loan.defaults, extra: '' }) },
+    { calc: rent, values: { ...rent.defaults }, savedAt: Date.UTC(2026, 9, 18, 22, 5), outcome: rent.compute({ ...rent.defaults }) },
   ])
   const bytes = workbookFile(sheets)
   assert.equal(bytes[0], 0x50)
@@ -22,7 +22,7 @@ test('an excel workbook stores inputs, the result, and outputs', () => {
   assert.match(text, /Suggested payment/)
   assert.equal(text.includes('>All<'), false)
   assert.match(text, /sheet name="Mortgage"/)
-  assert.match(text, /sheet name="Loan"/)
+  assert.match(text, /sheet name="Rent"/)
   assert.match(text, /xl\/worksheets\/sheet2.xml/)
 
   const entered = sheetsForEntries([

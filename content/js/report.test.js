@@ -42,7 +42,7 @@ test('a saved report keeps line items and skips a blank row', () => {
   assert.match(html, /Phone/)
   assert.match(html, /\$20\.00 \/ month/)
   assert.equal((html.match(/<article class="sheet">/g) || []).length, 1)
-  const both = reportDocument([worth, entry('loan')], 'Melon — Saved calculations')
+  const both = reportDocument([worth, entry('rent')], 'Melon — Saved calculations')
   assert.equal((both.match(/<article class="sheet">/g) || []).length, 2)
   assert.match(both, /<h1>Saved calculations<\/h1>/)
 })

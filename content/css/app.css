@@ -99,22 +99,6 @@ button:focus-visible,
   min-width: 0;
 }
 
-html.melon-app .title-left {
-  padding-left: 68px;
-}
-
-html.melon-app,
-html.melon-app * {
-  -webkit-user-select: none;
-  user-select: none;
-}
-
-html.melon-app input,
-html.melon-app textarea {
-  -webkit-user-select: text;
-  user-select: text;
-}
-
 .brand-wrap { position: relative; margin: 0 4px 0 2px; }
 
 .brand {
@@ -704,6 +688,16 @@ kbd {
 .line-amounts.card-figures {
   grid-template-columns: minmax(0, 1.15fr) 4.75rem 6rem auto;
 }
+
+.line-amounts.card-figures.card-figures-limits {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+
+.line-amounts.card-figures.card-figures-limits > :nth-child(1) { grid-column: 1; grid-row: 1; }
+.line-amounts.card-figures.card-figures-limits > :nth-child(2) { grid-column: 2; grid-row: 1; }
+.line-amounts.card-figures.card-figures-limits > :nth-child(3) { grid-column: 1; grid-row: 2; }
+.line-amounts.card-figures.card-figures-limits > :nth-child(4) { grid-column: 2; grid-row: 2; }
+.line-amounts.card-figures.card-figures-limits > :nth-child(5) { grid-column: 3; grid-row: 1; }
 
 .line-amounts.card-figures.card-figures-short {
   grid-template-columns: minmax(0, 1.2fr) minmax(7rem, 0.8fr) auto;
