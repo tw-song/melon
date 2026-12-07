@@ -1,0 +1,25 @@
+---
+description: Update the Melon guides when behavior, files, or tools change
+alwaysApply: true
+---
+
+# Update the guides with the app
+
+When a change affects how Melon works, which files exist, which tools it uses, or how it is built, update the matching guide in the same change. Leave a guide alone when the change does not affect what that guide says.
+
+| Change | Update |
+| --- | --- |
+| What a person can do in the app | `docs/how-melon-works.md` |
+| A file added, removed, moved, or wired differently | `docs/file-hierarchy.md` |
+| A package, command, host, or browser feature | `docs/tools-and-services.md` |
+| The build order or a new feature layer | `docs/making-the-app.md` |
+| A from-scratch step, check, or command | `docs/build-from-scratch.md` |
+| A new guide | `docs/README.md`, and `README.md` if the top page should mention it |
+
+Write the update in the same plain language as the rest of that guide. Describe the app as it is after the change. After a source edit, run `python3 build.py` so `Melon.html` matches `content/`.
+
+```markdown
+<!-- A new calculator was added in content/js/calculators.js -->
+<!-- Also add it to the calculator list in docs/how-melon-works.md -->
+<!-- and to the calculator step in docs/build-from-scratch.md -->
+```
